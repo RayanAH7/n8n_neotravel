@@ -1,0 +1,132 @@
+{
+  "name": "NeoTravel — Workflow B : Relances",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b1b2c3d4-0001-0001-0001-000000000001",
+      "name": "Déclencheur Quotidien",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.airtable.com/v0/appnOJDomA3OVGSXO/Devis",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filterByFormula",
+              "value": "AND({statut}=\"devis_envoye\",{prochaine_relance}<=\"{{ $now.format('yyyy-MM-dd') }}\")"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1b2c3d4-0002-0002-0002-000000000002",
+      "name": "Récupérer Devis à relancer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "records",
+        "options": {}
+      },
+      "id": "b1b2c3d4-0003-0003-0003-000000000003",
+      "name": "Éclater Enregistrements",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.airtable.com/v0/appnOJDomA3OVGSXO/Demandes/{{ $json.fields.demande_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "options": {}
+      },
+      "id": "b1b2c3d4-0004-0004-0004-000000000004",
+      "name": "Récupérer Prospect",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.brevo.com/v3/smtp/email",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api-key",
+              "value": "BREVO_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sender\": {\"name\": \"NeoTravel\", \"email\": \"rayan.abdoulkader-houmed@epitech.eu\"},\n  \"to\": [{\"email\": \"{{ $json.fields.email }}\", \"name\": \"{{ $json.fields.nom_prospect }}\"}],\n  \"subject\": \"Rappel : votre devis NeoTravel pour {{ $json.fields.ville_depart }} \\u2192 {{ $json.fields.ville_destination }}\",\n  \"htmlContent\": \"<html><body style='font-family:Arial,sans-serif;color:#2d3748;'><div style='max-width:600px;margin:0 auto;'><div style='background:#1a3a5c;padding:24px;text-align:center;'><h1 style='color:white;margin:0;font-size:22px;'>NeoTravel</h1><p style='color:#e8a020;margin:6px 0 0;font-size:12px;letter-spacing:1px;text-transform:uppercase;'>Transport de groupe</p></div><div style='padding:32px 24px;'><p style='font-size:16px;'>Bonjour <strong>{{ $json.fields.nom_prospect }}</strong>,</p><p>Votre devis pour le trajet <strong>{{ $json.fields.ville_depart }} vers {{ $json.fields.ville_destination }}</strong> du <strong>{{ $json.fields.date_depart }}</strong> est toujours disponible.</p><div style='background:#f4f7fb;border-left:4px solid #e8a020;padding:16px 20px;margin:24px 0;border-radius:4px;'><p style='margin:0;color:#718096;font-size:12px;text-transform:uppercase;letter-spacing:.5px;'>Montant total TTC</p><p style='margin:8px 0 0;font-size:28px;font-weight:800;color:#1a3a5c;'>{{ $('Eclater Enregistrements').item.json.fields.prix_ttc }} EUR</p></div><p>Pour confirmer votre reservation ou obtenir plus d'informations, repondez simplement a cet email ou contactez notre equipe.</p><p style='margin-top:32px;'>Cordialement,<br><strong>L'equipe NeoTravel</strong></p></div><div style='background:#f4f7fb;padding:16px;text-align:center;font-size:11px;color:#a0aec0;border-top:1px solid #e2e8f0;'>2026 NeoTravel - Plateforme d'intermediation en transport de groupe</div></div></body></html>\"\n}",
+        "options": {}
+      },
+      "id": "b1b2c3d4-0005-0005-0005-000000000005",
+      "name": "Envoyer Email Relance",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.airtable.com/v0/appnOJDomA3OVGSXO/Devis/{{ $('Eclater Enregistrements').item.json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"fields\": {\n    \"nb_relances\": {{ $('Eclater Enregistrements').item.json.fields.nb_relances + 1 }},\n    \"prochaine_relance\": \"{{ $now.plus(7, 'days').format('yyyy-MM-dd') }}\",\n    \"statut\": \"{{ $('Eclater Enregistrements').item.json.fields.nb_relances >= 2 ? 'sans_suite' : 'devis_envoye' }}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "b1b2c3d4-0006-0006-0006-000000000006",
+      "name": "Mettre à jour Devis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 300]
+    }
+  ],
+  "connections": {
+    "Déclencheur Quotidien": {
+      "main": [[{"node": "Récupérer Devis à relancer", "type": "main", "index": 0}]]
+    },
+    "Récupérer Devis à relancer": {
+      "main": [[{"node": "Éclater Enregistrements", "type": "main", "index": 0}]]
+    },
+    "Éclater Enregistrements": {
+      "main": [[{"node": "Récupérer Prospect", "type": "main", "index": 0}]]
+    },
+    "Récupérer Prospect": {
+      "main": [[{"node": "Envoyer Email Relance", "type": "main", "index": 0}]]
+    },
+    "Envoyer Email Relance": {
+      "main": [[{"node": "Mettre à jour Devis", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

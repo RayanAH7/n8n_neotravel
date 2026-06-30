@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeoTravel — Devis Transport de Groupe</title>
+
+  <!-- n8n Chat Widget -->
+  <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --brand-blue: #1a3a5c;
+      --brand-accent: #e8a020;
+      --brand-light: #f4f7fb;
+      --brand-text: #2d3748;
+      --brand-muted: #718096;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--brand-light);
+      color: var(--brand-text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--brand-blue);
+      color: white;
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -.5px;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--brand-accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .logo span.sub { font-weight: 300; opacity: .7; font-size: 1rem; margin-left: 4px; }
+
+    .header-badge {
+      background: var(--brand-accent);
+      color: white;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .3rem .7rem;
+      border-radius: 20px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, var(--brand-blue) 0%, #2c5282 100%);
+      color: white;
+      padding: 4rem 2rem 5rem;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--brand-accent);
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      opacity: .85;
+      max-width: 540px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+    }
+
+    .hero-cta {
+      display: inline-block;
+      background: var(--brand-accent);
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: .9rem 2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(232,160,32,.4);
+    }
+
+    /* ── Stats ── */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      padding: 2rem;
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--brand-blue);
+    }
+
+    .stat-label {
+      font-size: .8rem;
+      color: var(--brand-muted);
+      margin-top: .2rem;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    /* ── Features ── */
+    .features {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 3rem 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.8rem;
+      flex: 1;
+      min-width: 220px;
+      max-width: 280px;
+      box-shadow: 0 1px 6px rgba(0,0,0,.07);
+      text-align: center;
+      border-top: 3px solid var(--brand-accent);
+    }
+
+    .feature-icon { font-size: 2rem; margin-bottom: .8rem; }
+    .feature-title { font-weight: 700; margin-bottom: .5rem; color: var(--brand-blue); }
+    .feature-desc { font-size: .88rem; color: var(--brand-muted); line-height: 1.5; }
+
+    /* ── CTA Section ── */
+    .cta-section {
+      background: var(--brand-blue);
+      color: white;
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+
+    .cta-section h2 { font-size: 1.6rem; margin-bottom: .8rem; }
+    .cta-section p { opacity: .8; margin-bottom: 1.5rem; }
+
+    /* ── Footer ── */
+    footer {
+      background: #111;
+      color: #666;
+      text-align: center;
+      padding: 1.5rem;
+      font-size: .82rem;
+    }
+
+    /* ── n8n Chat customisation ── */
+    :root {
+      --chat--color-primary: #1a3a5c;
+      --chat--color-primary-shade-50: #152e4a;
+      --chat--color-primary-shade-100: #0f2238;
+      --chat--color-secondary: #e8a020;
+      --chat--color-secondary-shade-50: #d4911c;
+      --chat--color-white: #ffffff;
+      --chat--color-light: #f4f7fb;
+      --chat--color-light-shade-50: #e8edf3;
+      --chat--color-light-shade-100: #dce3ed;
+      --chat--color-medium: #d2d4d9;
+      --chat--color-dark: #2d3748;
+      --chat--color-disabled: #9aa5b4;
+      --chat--color-typing: #718096;
+      --chat--border-radius: 10px;
+      --chat--window--width: 400px;
+      --chat--window--height: 580px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🚍</div>
+      Neo<span class="sub">Travel</span>
+    </div>
+    <span class="header-badge">Devis en ligne</span>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Votre devis transport de groupe<br><em>en moins de 2 minutes</em></h1>
+    <p>Autocars, minibus, grand car — obtenez un prix précis instantanément grâce à notre assistant intelligent, disponible 24h/24.</p>
+    <button class="hero-cta" onclick="document.querySelector('.n8n-chat').scrollIntoView({behavior:'smooth'})">
+      Obtenir mon devis →
+    </button>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-number">2 min</div>
+      <div class="stat-label">Pour un devis complet</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">85</div>
+      <div class="stat-label">Passagers max</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">24/7</div>
+      <div class="stat-label">Disponibilité</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">100%</div>
+      <div class="stat-label">Prix transparents</div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Devis instantané</div>
+      <div class="feature-desc">Notre moteur de tarification calcule votre prix en temps réel selon la distance, la saison et l'urgence.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-title">Prix certifiés</div>
+      <div class="feature-desc">Aucun calcul approximatif — chaque devis est généré par un algorithme déterministe, toujours reproductible.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">👤</div>
+      <div class="feature-title">Conseiller humain</div>
+      <div class="feature-desc">Pour les demandes complexes, un conseiller vous rappelle sous 2h. Nous ne laissons aucune demande sans réponse.</div>
+    </div>
+  </div>
+
+  <!-- CTA section -->
+  <div class="cta-section">
+    <h2>Prêt à partir ?</h2>
+    <p>Parlez à notre assistant ci-dessous pour recevoir votre devis personnalisé.</p>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    © 2026 NeoTravel — Plateforme d'intermédiation en transport de groupe · Tous droits réservés
+  </footer>
+
+  <!-- n8n Chat Widget -->
+  <script type="module">
+    import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+    // Nouvelle session à chaque chargement de page
+    const sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+
+    createChat({
+      webhookUrl: 'http://localhost:5678/webhook/35bdad70-9862-4f68-afff-2616e9a2f087/chat',
+      mode: 'window',
+      chatInputKey: 'chatInput',
+      chatSessionKey: 'sessionId',
+      metadata: { sessionId },
+      defaultLanguage: 'en',
+      initialMessages: [
+        'Bonjour ! 👋 Je suis l\'assistant NeoTravel.',
+        'Je peux vous établir un devis transport de groupe en quelques questions. Pour commencer, pouvez-vous me donner votre nom ?'
+      ],
+      i18n: {
+        en: {
+          title: '🚍 Assistant NeoTravel',
+          subtitle: 'Devis transport de groupe',
+          footer: '',
+          getStarted: 'Démarrer mon devis',
+          inputPlaceholder: 'Tapez votre message...',
+          closeButtonTooltip: 'Fermer',
+        },
+      },
+    });
+  </script>
+
+</body>
+</html>

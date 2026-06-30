@@ -1,0 +1,20 @@
+type,cle,libelle,coefficient,valeur_min,valeur_max,montant_fixe,actif
+saisonnalite,BASSE_SAISON,Basse saison (nov/jan/fev/aout),0.93,,,, true
+saisonnalite,MOYENNE_SAISON,Moyenne saison (dec/oct/sep),1.00,,,,true
+saisonnalite,HAUTE_SAISON,Haute saison (mar/avr/juil),1.10,,,,true
+saisonnalite,TRES_HAUTE_SAISON,Tres haute saison (mai/juin),1.15,,,,true
+urgence,DD_PRIORITAIRE,Demande prioritaire (<=2j),1.10,,,,true
+urgence,DD_URGENT,Demande urgente (<=7j),1.05,,,,true
+urgence,DD_NORMAL,Anticipation normale (<=90j),0.95,,,,true
+urgence,DD_3MOISETPLUS,Forte anticipation (>90j),0.90,,,,true
+capacite,CAP_MINI,1 a 19 passagers,0.95,1,19,,true
+capacite,CAP_STANDARD,20 a 53 passagers,1.00,20,53,,true
+capacite,CAP_LARGE,54 a 63 passagers,1.15,54,63,,true
+capacite,CAP_XLARGE,64 a 67 passagers,1.20,64,67,,true
+capacite,CAP_XXLARGE,68 a 85 passagers,1.40,68,85,,true
+option,GUIDE,Guide / accompagnateur,,,, 80,true
+option,NUIT_CHAUFFEUR,Nuit chauffeur,,,,120,true
+option,PEAGES,Peages inclus,,,,0,true
+option,AUTRE,Option specifique,,,,0,true
+marge,MARGE,Marge commerciale,1.15,,,,true
+tva,TVA,TVA transport 10%,1.10,,,,true

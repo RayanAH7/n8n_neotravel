@@ -1,0 +1,13 @@
+# PDFs
+*.pdf
+
+# Credentials
+requierment.txt
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# OS
+.DS_Store
